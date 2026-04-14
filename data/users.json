@@ -1,0 +1,32 @@
+[
+    {
+        "username": "admin",
+        "password_hash": "30bc811a98656bd79f615041faeae13130a4b6495c1a0ebd71c7602cd10822b2",
+        "salt": "104b4a1e72a75ba6c51d96d333d786f9",
+        "totp_secret": "7SP3ITHBD5JM3GT47UOWCWJVACEOD7ZF"
+    },
+    {
+        "username": "usuario1",
+        "password_hash": "117529bdb3cceceec7985402dd5c5f8e98ff5ac73eab215357e4b1c07528f33d",
+        "salt": "2e4068b66d56098a6d2fd4bf9ee2f1aa",
+        "totp_secret": "W5VYROHN3JBCXZCOPJF4YOBRPX2IJYTB"
+    },
+    {
+        "username": "yenny",
+        "password_hash": "edeb4b21a7d6252ac43af65012d04be878190dae6f9518aa97fe4158acddd3f0",
+        "salt": "296c1a4f416d4d313ddfcffa67fd5f93",
+        "totp_secret": "TRLDRJJIMBRNFCVUAFA4B6DUM2S345TC"
+    },
+    {
+        "username": "alejo",
+        "password_hash": "26a17ae199b10054d7675367f7c57217edf49aae8b8f10c607299af3df46235c",
+        "salt": "bbb43a26f5f01f36483269410546d08d",
+        "totp_secret": "S6A4OW2TVQO7INJTIICUH3RGN7747B7C"
+    },
+    {
+        "username": "fabian",
+        "password_hash": "910af8faef4d68dd7708f88ae0f1d4b1f74f609294aa02da2bd8225e68045efc",
+        "salt": "4ca3f820bcba212f273abb967869d322",
+        "totp_secret": "PNIIJT4SOHA6XFSGIYG47MAWCCCJ5EAA"
+    }
+]

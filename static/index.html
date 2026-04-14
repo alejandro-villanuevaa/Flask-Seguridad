@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Seguridad</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0e0e0c;--ink2:#3a3a36;--ink3:#7a7a72;--ink4:#b4b4aa;
+  --bg:#f4f3ee;--bg2:#eceae1;--bg3:#e3e1d7;
+  --white:#fff;--line:rgba(0,0,0,0.09);--line2:rgba(0,0,0,0.16);
+  --blue:#1a4f8a;--blue-lt:#ddeaf7;--blue-mid:#2e6db5;
+  --green:#1c5c2e;--green-lt:#d5eddb;
+  --red:#8a1a1a;--red-lt:#f7dddd;
+  --amber:#6b4400;--amber-lt:#fdf0d0;
+  --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;
+  --r:6px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+
+/* SHELL */
+.shell{display:grid;grid-template-rows:44px 1fr;grid-template-columns:270px 1fr 270px;height:100vh}
+
+/* TOPBAR */
+.topbar{grid-column:1/-1;background:var(--ink);display:flex;align-items:center;gap:10px;padding:0 18px}
+.topbar-brand{font-family:var(--mono);font-size:13px;font-weight:600;color:#fff;letter-spacing:.04em}
+.topbar-brand span{color:#4a9eff}
+.topbar-chips{display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden}
+.topbar-chip{font-family:var(--mono);font-size:9px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.45);padding:2px 8px;border-radius:3px;border:1px solid rgba(255,255,255,.08);white-space:nowrap}
+.topbar-sep{flex:1}
+.topbar-tag{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.1em;white-space:nowrap}
+
+/* SIDE */
+.side{background:var(--white);border-right:1px solid var(--line2);overflow-y:auto;display:flex;flex-direction:column}
+.side:last-child{border-right:none;border-left:1px solid var(--line2)}
+.side-head{padding:13px 16px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--white);z-index:2}
+.side-title{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.side-sub{font-size:11px;color:var(--ink4);margin-top:2px}
+.side-body{padding:14px 16px;flex:1;display:flex;flex-direction:column;gap:12px}
+
+/* CENTER */
+.center{background:var(--bg);overflow-y:auto;display:flex;flex-direction:column}
+
+/* TABS */
+.tab-bar{display:flex;border-bottom:1px solid var(--line2);background:var(--white);padding:0 18px;position:sticky;top:0;z-index:3}
+.tab-btn{font-family:var(--mono);font-size:11px;letter-spacing:.05em;padding:12px 14px;cursor:pointer;background:none;border:none;color:var(--ink3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .12s}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.on{color:var(--ink);border-bottom-color:var(--blue-mid);font-weight:500}
+.tab-pane{display:none;flex:1;padding:20px 24px;flex-direction:column;gap:14px}
+.tab-pane.on{display:flex}
+
+/* CARD */
+.card{background:var(--white);border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
+.card-head{padding:9px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;background:var(--bg2)}
+.card-title{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);flex:1}
+.card-body{padding:14px;display:flex;flex-direction:column;gap:10px}
+.chip{font-family:var(--mono);font-size:9px;background:var(--blue-lt);color:var(--blue);border:1px solid rgba(26,79,138,.2);padding:2px 7px;border-radius:3px;white-space:nowrap}
+
+/* FORM */
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;color:var(--ink3);font-family:var(--mono);letter-spacing:.03em}
+.field input,.field textarea{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);padding:8px 10px;font-size:13px;font-family:var(--sans);color:var(--ink);outline:none;transition:border-color .12s;width:100%}
+.field input:focus,.field textarea:focus{border-color:var(--blue-mid);background:var(--white)}
+.field textarea{resize:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* BUTTONS */
+.btn{padding:9px 16px;border-radius:var(--r);font-size:13px;font-family:var(--sans);font-weight:500;cursor:pointer;transition:all .1s;border:1px solid var(--line2);background:var(--white);color:var(--ink)}
+.btn:hover{background:var(--bg2)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--ink);color:var(--bg);border-color:transparent}
+.btn-primary:hover{background:var(--ink2)}
+.btn-danger{background:var(--red-lt);color:var(--red);border-color:rgba(138,26,26,.2)}
+.btn-danger:hover{background:#f0cccc}
+.btn-ghost{background:transparent;color:var(--ink3);font-size:12px}
+.btn-ghost:hover{color:var(--ink);background:var(--bg2)}
+.btn-w{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ALERTS */
+.alert{padding:9px 12px;border-radius:var(--r);font-size:12px;line-height:1.55}
+.alert-ok{background:var(--green-lt);color:var(--green);border:1px solid rgba(28,92,46,.25)}
+.alert-err{background:var(--red-lt);color:var(--red);border:1px solid rgba(138,26,26,.25)}
+.alert-inf{background:var(--blue-lt);color:var(--blue);border:1px solid rgba(26,79,138,.25)}
+.alert-wrn{background:var(--amber-lt);color:var(--amber);border:1px solid rgba(107,68,0,.25)}
+
+/* BADGE */
+.badge{display:inline-block;padding:1px 7px;border-radius:3px;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.badge-ok{background:var(--green-lt);color:var(--green)}
+.badge-fail{background:var(--red-lt);color:var(--red)}
+.badge-info{background:var(--blue-lt);color:var(--blue)}
+
+/* STEPS */
+.steps{display:flex;align-items:center;gap:0}
+.sn{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;font-weight:600;color:var(--ink3);background:var(--white);flex-shrink:0;transition:all .2s}
+.sn.active{border-color:var(--blue-mid);color:var(--blue);background:var(--blue-lt)}
+.sn.done{border-color:var(--green);color:var(--white);background:var(--green)}
+.sl{flex:1;height:1.5px;background:var(--line2);transition:background .2s}
+.sl.done{background:var(--green)}
+
+/* OTP BOX */
+.otp-box{background:var(--ink);border-radius:var(--r);padding:14px;text-align:center}
+.otp-num{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:.18em;color:#fff}
+.otp-lbl{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.35);margin-top:4px;letter-spacing:.1em}
+.otp-bar-wrap{height:2px;background:rgba(255,255,255,.12);border-radius:1px;margin-top:10px}
+.otp-bar{height:100%;background:var(--blue-mid);border-radius:1px;transition:width 1s linear}
+
+/* SESSION */
+.session-box{background:var(--green-lt);border:1px solid rgba(28,92,46,.3);border-radius:var(--r);padding:10px 12px}
+.session-user{font-weight:500;color:var(--green);font-size:13px}
+.session-id{font-family:var(--mono);font-size:9px;color:var(--green);opacity:.7;margin-top:3px;word-break:break-all}
+
+/* USER ENTRY */
+.user-entry{padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);font-size:11px}
+.user-name{font-weight:500;color:var(--ink)}
+.user-secret{font-family:var(--mono);font-size:9px;color:var(--ink4);word-break:break-all;margin-top:2px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{padding:10px;border-radius:var(--r);text-align:center}
+.stat.ok{background:var(--green-lt)}
+.stat.fail{background:var(--red-lt)}
+.stat-n{font-family:var(--mono);font-size:24px;font-weight:600}
+.stat.ok .stat-n{color:var(--green)}
+.stat.fail .stat-n{color:var(--red)}
+.stat-l{font-size:10px;margin-top:2px}
+.stat.ok .stat-l{color:var(--green)}
+.stat.fail .stat-l{color:var(--red)}
+
+/* LOG */
+.log-entry{padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);font-size:11px;line-height:1.55}
+.log-hdr{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.log-ts{font-family:var(--mono);font-size:9px;color:var(--ink4);margin-left:auto}
+.log-desc{color:var(--ink2)}
+.log-id{font-family:var(--mono);font-size:9px;color:var(--ink4);margin-top:2px}
+
+/* PAYLOAD TABLE */
+.pt{font-family:var(--mono);font-size:10px;width:100%;border-collapse:collapse}
+.pt td{padding:4px 6px;vertical-align:top;border-bottom:1px solid var(--line)}
+.pt td:first-child{color:var(--ink3);white-space:nowrap;width:120px}
+.pt td:last-child{color:var(--ink);word-break:break-all}
+
+/* FLOW */
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.flow-box{font-family:var(--mono);font-size:10px;padding:6px 10px;border-radius:var(--r);border:1px solid var(--line2);background:var(--bg2);text-align:center;flex:1;min-width:56px;line-height:1.4}
+.flow-box small{display:block;font-size:8px;color:var(--ink4);margin-top:2px}
+.flow-box.ac{background:var(--blue-lt);border-color:rgba(26,79,138,.25);color:var(--blue)}
+.flow-arr{color:var(--ink4);font-size:12px;flex-shrink:0}
+
+.divider{height:1px;background:var(--line)}
+.dimmed{opacity:.4;pointer-events:none}
+.mono-out{font-family:var(--mono);font-size:10px;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);padding:8px 10px;min-height:34px;word-break:break-all;color:var(--ink2)}
+.tag-list{display:flex;flex-wrap:wrap;gap:4px;font-family:var(--mono);font-size:9px;color:var(--ink4);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-brand">UPTC<span>/</span>SECURITY</div>
+    <div class="topbar-chips">
+     
+    </div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-tag">INGENIERÍA DE SOFTWARE II</div>
+  </header>
+
+  <!-- LEFT — SISTEMA PRINCIPAL -->
+  <aside class="side">
+    <div class="side-head">
+      <div class="side-title">Sistema principal</div>
+      <div class="side-sub">Autenticación &amp; envío</div>
+    </div>
+    <div class="side-body">
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Usuarios</div><span class="chip"></span></div>
+        <div class="card-body" id="user-list"><div style="font-size:11px;color:var(--ink4)">Cargando...</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Registrar usuario</div><span class="chip"></span></div>
+        <div class="card-body">
+          <div class="field"><label>Usuario</label><input id="reg-user" placeholder="nuevo_usuario"></div>
+          <div class="field"><label>Contraseña</label><input id="reg-pass" type="password" placeholder="••••••••"></div>
+          <button class="btn btn-primary btn-w" id="btn-reg">Registrar</button>
+          <div id="reg-result"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Sesión activa</div><span class="chip"></span></div>
+        <div class="card-body">
+          <div id="session-display"><div style="font-size:11px;color:var(--ink4)">Sin sesión iniciada.</div></div>
+          <div id="logout-wrap" style="display:none">
+            <button class="btn btn-ghost btn-w" id="btn-logout">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- CENTER -->
+  <main class="center">
+    <div class="tab-bar">
+      <button class="tab-btn on" data-tab="auth">01 Autenticación</button>
+      <button class="tab-btn"   data-tab="msg">02 Mensajes</button>
+      <button class="tab-btn"   data-tab="crypto">03 Criptografía</button>
+    </div>
+
+    <!-- TAB AUTH -->
+    <div id="tab-auth" class="tab-pane on">
+      <div class="steps">
+        <div class="sn active" id="sn1">1</div>
+        <div class="sl" id="sl1"></div>
+        <div class="sn" id="sn2">2</div>
+        <div class="sl" id="sl2"></div>
+        <div class="sn" id="sn3">✓</div>
+      </div>
+
+      <div class="card" id="card-s1">
+        <div class="card-head">
+          <div class="card-title">Credenciales</div>
+          <span class="chip"> </span>
+        </div>
+        <div class="card-body">
+          <div class="row2">
+            <div class="field"><label>Usuario</label><input id="l-user" placeholder=""></div>
+            <div class="field"><label>Contraseña</label><input id="l-pass" type="password" placeholder=""></div>
+          </div>
+          <button class="btn btn-primary btn-w" id="btn-s1">Verificar credenciales</button>
+          <div id="r-s1"></div>
+        </div>
+      </div>
+
+      <div class="card dimmed" id="card-s2">
+        <div class="card-head">
+          <div class="card-title">Verificación — 2FA / TOTP</div>
+          
+        </div>
+        <div class="card-body">
+          <div class="otp-box">
+            <div class="otp-num" id="otp-val">— — — — — —</div>
+            <div class="otp-lbl">Código TOTP actual (demo)</div>
+            <div class="otp-bar-wrap"><div class="otp-bar" id="otp-bar" style="width:100%"></div></div>
+          </div>
+          <div class="field">
+            <label>Ingresa el código de 6 dígitos</label>
+            <input id="otp-in" maxlength="6" placeholder="000000" style="font-family:var(--mono);font-size:20px;letter-spacing:.2em;text-align:center">
+          </div>
+          <button class="btn btn-primary btn-w" id="btn-s2">Verificar 2FA</button>
+          <div id="r-s2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB MENSAJES -->
+    <div id="tab-msg" class="tab-pane">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Enviar mensaje</div>
+        </div>
+        <div class="card-body">
+          <div class="field"><label>Contenido</label><textarea id="msg-in" rows="3" placeholder="Escribe el mensaje..."></textarea></div>
+          <div class="row2">
+            <button class="btn btn-primary" id="btn-send-ok">Enviar íntegro</button>
+            <button class="btn btn-danger"  id="btn-send-bad">Enviar alterado</button>
+          </div>
+          <div id="send-result"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Payload SecureMessage</div></div>
+        <div class="card-body"><div id="payload-view" style="font-size:11px;color:var(--ink4)">Ningún mensaje enviado aún.</div></div>
+      </div>
+      
+      
+      
+    </div>
+
+    <!-- TAB CRYPTO -->
+    <div id="tab-crypto" class="tab-pane">
+      <div class="card">
+        <div class="card-head"><div class="card-title">SHA-256 en vivo</div><span class="chip"></span></div>
+        <div class="card-body">
+          <div class="field"><label>Mensaje</label><input id="h-in" placeholder="Escribe algo..."></div>
+          <div class="field"><label>Hash resultante</label><div class="mono-out" id="h-out"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">HMAC-SHA256 en vivo</div><span class="chip"></span></div>
+        <div class="card-body">
+          <div class="row2">
+            <div class="field"><label>Mensaje</label><input id="hm-msg" placeholder="Mensaje"></div>
+            <div class="field"><label>Clave secreta</label><input id="hm-key" placeholder="secreto"></div>
+          </div>
+          <div class="field"><label>HMAC resultante</label><div class="mono-out" id="hm-out"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Verificar integridad</div><span class="chip"></span></div>
+        <div class="card-body">
+          <div class="field"><label>Mensaje</label><input id="v-msg" placeholder="Mensaje original"></div>
+          <div class="field"><label>Hash SHA-256 esperado</label><input id="v-hash" placeholder="Pega el hash..."></div>
+          <button class="btn btn-primary btn-w" id="btn-verify">Verificar</button>
+          <div id="v-result"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- RIGHT — SISTEMA SECUNDARIO -->
+  <aside class="side">
+    <div class="side-head">
+      <div class="side-title">Sistema secundario</div>
+      <div class="side-sub">Recepción &amp; verificación</div>
+    </div>
+    <div class="side-body">
+      <div class="tag-list">
+        
+      </div>
+      <div class="divider"></div>
+      <div class="stats">
+        <div class="stat ok"><div class="stat-n" id="s-ok">0</div><div class="stat-l">Aceptados</div></div>
+        <div class="stat fail"><div class="stat-n" id="s-fail">0</div><div class="stat-l">Rechazados</div></div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-family:'Poppins', sans-serif;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink4)">
+        Log de mensajes
+      </div>
+      <div id="msg-log" style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:11px;color:var(--ink4)">Sin mensajes recibidos.</div>
+      </div>
+    </div>
+  </aside>
+
+</div><!-- /.shell -->
+
+<script>
+// ── Helpers ───────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const mkAlert = (type, msg) => `<div class="alert alert-${type}">${msg}</div>`;
+
+async function api(path, body) {
+  const opts = body
+    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+    : { method: "GET" };
+  const r = await fetch(path, opts);
+  return r.json();
+}
+
+// ── Estado ────────────────────────────────────────────────────────
+let activeUser    = null;
+let activeSession = null;
+let otpTimer      = null;
+
+// ── TABS ──────────────────────────────────────────────────────────
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("on"));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("on"));
+    btn.classList.add("on");
+    $("tab-" + btn.dataset.tab).classList.add("on");
+  });
+});
+
+// ── USUARIOS ──────────────────────────────────────────────────────
+async function loadUsers() {
+  const users = await api("/api/users");
+  $("user-list").innerHTML = users.map(u => `
+    <div class="user-entry">
+      <div class="user-name">${u.username}</div>
+      <div class="user-secret">TOTP: ${u.totp_secret}</div>
+    </div>`).join("") || '<div style="font-size:11px;color:var(--ink4)">Sin usuarios.</div>';
+}
+loadUsers();
+
+$("btn-reg").addEventListener("click", async () => {
+  const u = $("reg-user").value.trim();
+  const p = $("reg-pass").value;
+  if (!u || !p) { $("reg-result").innerHTML = mkAlert("inf","Completa los campos."); return; }
+  const r = await api("/api/users/register", { username: u, password: p });
+  $("reg-result").innerHTML = r.success
+    ? mkAlert("ok", `✓ '${u}' registrado.<br><span style="font-family:var(--mono);font-size:10px">Secret: ${r.totp_secret}</span>`)
+    : mkAlert("err", r.message);
+  if (r.success) { $("reg-user").value = ""; $("reg-pass").value = ""; loadUsers(); }
+});
+
+// ── AUTH STEP 1 ───────────────────────────────────────────────────
+$("btn-s1").addEventListener("click", async () => {
+  const u = $("l-user").value.trim();
+  const p = $("l-pass").value;
+  if (!u || !p) { $("r-s1").innerHTML = mkAlert("inf","Completa usuario y contraseña."); return; }
+  $("r-s1").innerHTML = mkAlert("inf","Verificando...");
+  const r = await api("/api/auth/step1", { username: u, password: p });
+  if (r.success) {
+    activeUser = u;
+    $("r-s1").innerHTML = mkAlert("ok", `✓ Credenciales válidas para <strong>${u}</strong>.`);
+    $("card-s2").classList.remove("dimmed");
+    $("sn1").className = "sn done";
+    $("sl1").className = "sl done";
+    $("sn2").className = "sn active";
+    startOTP(u);
+  } else {
+    $("r-s1").innerHTML = mkAlert("err", `✗ ${r.message}`);
+  }
+});
+
+// ── OTP TICKER ────────────────────────────────────────────────────
+async function startOTP(username) {
+  clearInterval(otpTimer);
+  async function tick() {
+    const r = await api("/api/auth/otp", { username });
+    $("otp-val").textContent = r.otp.split("").join(" ");
+    $("otp-bar").style.width = ((r.seconds_left / 30) * 100) + "%";
+  }
+  await tick();
+  otpTimer = setInterval(tick, 1000);
+}
+
+// ── AUTH STEP 2 ───────────────────────────────────────────────────
+$("btn-s2").addEventListener("click", async () => {
+  const otp = $("otp-in").value.trim();
+  if (!activeUser) return;
+  const r = await api("/api/auth/step2", { username: activeUser, otp });
+  if (r.success) {
+    activeSession = r.session_id;
+    clearInterval(otpTimer);
+    $("r-s2").innerHTML = mkAlert("ok","Sesión iniciada");
+    $("sn2").className = "sn done";
+    $("sl2").className = "sl done";
+    $("sn3").className = "sn done";
+    $("session-display").innerHTML = `<div class="session-box">
+      <div class="session-user">${activeUser}</div>
+      <div class="session-id">${r.session_id.substring(0,32)}…</div>
+    </div>`;
+    $("logout-wrap").style.display = "block";
+  } else {
+    $("r-s2").innerHTML = mkAlert("err", `✗ ${r.message}`);
+  }
+});
+
+// ── LOGOUT ────────────────────────────────────────────────────────
+$("btn-logout").addEventListener("click", async () => {
+  if (activeSession) await api("/api/auth/logout", { session_id: activeSession });
+  activeSession = null; activeUser = null;
+  clearInterval(otpTimer);
+  $("r-s1").innerHTML = ""; $("r-s2").innerHTML = "";
+  $("otp-val").textContent = "— — — — — —";
+  $("otp-in").value = "";
+  ["sn1","sn2","sn3"].forEach((id,i) => { $(id).className = "sn" + (i===0?" active":""); });
+  ["sl1","sl2"].forEach(id => $(id).className = "sl");
+  $("card-s2").classList.add("dimmed");
+  $("session-display").innerHTML = '<div style="font-size:11px;color:var(--ink4)">Sin sesión iniciada.</div>';
+  $("logout-wrap").style.display = "none";
+});
+
+// ── MENSAJES ──────────────────────────────────────────────────────
+async function sendMsg(tamper) {
+  if (!activeSession) {
+    $("send-result").innerHTML = mkAlert("err","✗ Sin sesión activa. Autentícate primero.");
+    return;
+  }
+  const content = $("msg-in").value.trim() || "Mensaje de prueba";
+  const r = await api("/api/messages/send", { session_id: activeSession, content, tamper });
+  if (!r.success) { $("send-result").innerHTML = mkAlert("err", r.message); return; }
+
+  const p = r.payload;
+  const ts = new Date(p.timestamp * 1000).toLocaleTimeString();
+  const tampered = tamper;
+  $("payload-view").innerHTML = `
+    <div ${tampered ? 'style="border:1px solid var(--red);border-radius:var(--r);padding:8px;"' : ""}>
+      ${tampered ? '<span class="badge badge-fail" style="margin-bottom:8px;display:inline-block">CONTENIDO ALTERADO</span>' : ""}
+      <table class="pt">
+        <tr><td>message_id</td><td>${p.message_id}</td></tr>
+        <tr><td>sender</td><td>${p.sender}</td></tr>
+        <tr><td>timestamp</td><td>${ts}</td></tr>
+        <tr><td>content</td><td>${p.content}</td></tr>
+        <tr><td>hash_value</td><td>${p.hash_value.substring(0,48)}…</td></tr>
+        <tr><td>hmac_signature</td><td>${p.hmac_signature.substring(0,48)}…</td></tr>
+      </table>
+    </div>`;
+
+  const rec = r.reception;
+  $("send-result").innerHTML = rec.accepted
+    ? mkAlert("ok", `✓ Aceptado por sistema secundario: ${rec.description}`)
+    : mkAlert("err", `✗ Rechazado: ${rec.description}`);
+
+  refreshLog();
+}
+
+$("btn-send-ok").addEventListener("click",  () => sendMsg(false));
+$("btn-send-bad").addEventListener("click", () => sendMsg(true));
+
+async function refreshLog() {
+  const log = await api("/api/messages/log");
+  const ok   = log.filter(e => e.accepted).length;
+  const fail = log.filter(e => !e.accepted).length;
+  $("s-ok").textContent   = ok;
+  $("s-fail").textContent = fail;
+  $("msg-log").innerHTML = log.length === 0
+    ? '<div style="font-size:11px;color:var(--ink4)">Sin mensajes recibidos.</div>'
+    : log.map(e => `<div class="log-entry">
+        <div class="log-hdr">
+          <span class="badge ${e.accepted ? 'badge-ok' : 'badge-fail'}">${e.result}</span>
+          <span class="log-ts">${new Date().toLocaleTimeString()}</span>
+        </div>
+        <div class="log-desc">${e.description}</div>
+        <div class="log-id">de: ${e.sender} | id: ${e.message_id.substring(0,20)}…</div>
+      </div>`).join("");
+}
+
+// ── CRYPTO ────────────────────────────────────────────────────────
+let hashTimeout, hmacTimeout;
+
+$("h-in").addEventListener("input", () => {
+  clearTimeout(hashTimeout);
+  hashTimeout = setTimeout(async () => {
+    const r = await api("/api/crypto/hash", { message: $("h-in").value });
+    $("h-out").textContent = r.hash;
+  }, 200);
+});
+
+function updateHmac() {
+  clearTimeout(hmacTimeout);
+  hmacTimeout = setTimeout(async () => {
+    const r = await api("/api/crypto/hmac", { message: $("hm-msg").value, key: $("hm-key").value });
+    $("hm-out").textContent = r.hmac;
+  }, 200);
+}
+$("hm-msg").addEventListener("input", updateHmac);
+$("hm-key").addEventListener("input", updateHmac);
+
+$("btn-verify").addEventListener("click", async () => {
+  const msg  = $("v-msg").value;
+  const hash = $("v-hash").value.trim();
+  if (!msg || !hash) { $("v-result").innerHTML = mkAlert("inf","Completa ambos campos."); return; }
+  const r = await api("/api/crypto/verify-hash", { message: msg, hash });
+  $("v-result").innerHTML = r.valid
+    ? mkAlert("ok","✓ Hash coincide. Mensaje íntegro.")
+    : mkAlert("err","✗ Hash no coincide. Mensaje modificado.");
+});
+</script>
+</body>
+</html>

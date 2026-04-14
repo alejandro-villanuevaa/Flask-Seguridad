@@ -1,0 +1,44 @@
+[
+    {
+        "message_id": "e7b235b5-9fac-4d3e-bbcd-e3eb1f2e6c91",
+        "sender": "alejo",
+        "result": "HASH_MISMATCH",
+        "description": "Hash no coincide. Mensaje alterado.",
+        "accepted": false
+    },
+    {
+        "message_id": "a737e6b9-6e5f-4552-b727-80639c05c676",
+        "sender": "alejo",
+        "result": "VALID",
+        "description": "Mensaje \u00edntegro y aut\u00e9ntico.",
+        "accepted": true
+    },
+    {
+        "message_id": "4519450c-59d2-4e7e-8268-a7a32030af84",
+        "sender": "admin",
+        "result": "HASH_MISMATCH",
+        "description": "Hash no coincide. Mensaje alterado.",
+        "accepted": false
+    },
+    {
+        "message_id": "f46b1ec1-8079-427e-b253-954fb478a0df",
+        "sender": "admin",
+        "result": "VALID",
+        "description": "Mensaje \u00edntegro y aut\u00e9ntico.",
+        "accepted": true
+    },
+    {
+        "message_id": "786b74bf-b723-40bc-9dbc-88e572cc42f6",
+        "sender": "admin",
+        "result": "HASH_MISMATCH",
+        "description": "Hash no coincide. Mensaje alterado.",
+        "accepted": false
+    },
+    {
+        "message_id": "b24b55d2-0bf0-4020-9bd1-e2b8690db86a",
+        "sender": "admin",
+        "result": "VALID",
+        "description": "Mensaje \u00edntegro y aut\u00e9ntico.",
+        "accepted": true
+    }
+]
